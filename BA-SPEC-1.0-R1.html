@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Ba Open Format Specification 1.0</title>
+  <style>
+    :root { color-scheme: light; font-family: system-ui, sans-serif; background: #f5ede3; color: #30251d; }
+    body { margin: 0; }
+    main { box-sizing: border-box; max-width: 46rem; margin: 2rem auto; padding: clamp(1.25rem, 5vw, 3rem); background: #fffbf6; border: 1px solid #e8dacb; border-radius: 1.3rem; line-height: 1.62; }
+    h1, h2 { color: #663d2c; line-height: 1.2; text-wrap: balance; }
+    h1 { font-size: clamp(1.75rem, 5vw, 2.5rem); margin: 0.3rem 0 0.65rem; }
+    h2 { font-size: 1.25rem; margin: 1.8rem 0 0.55rem; }
+    p { margin: 0.55rem 0 0.9rem; }
+    li + li { margin-top: 0.45rem; }
+    a { color: #365b46; overflow-wrap: anywhere; }
+    a:focus-visible { outline: 2px solid #365b46; outline-offset: 3px; }
+    .edition { color: #5a4940; }
+    @media (max-width: 48rem) { main { margin: 0.75rem; } }
+    @media print { main { margin: 0; padding: 0; border: 0; } }
+    pre { overflow: auto; padding: 1rem; background: #f5ede3; }
+  </style>
+</head>
+<body>
+  <main>
+<p><a href="index.html">BA-SPEC-1.0-R1</a> · <a href="BA-SPEC-1.0-R1-EN.html" hreflang="en" lang="en">English</a> · <a href="03-open-format-license-RU-1.2.html">Лицензия</a></p>
+<h1>Ba Open Format Specification 1.0</h1>
+<p>Идентификатор редакции: <strong>BA-SPEC-1.0-R1</strong></p>
+<p>Редакция подготовлена 21 декабря 2026 года. Официальное опубликование <time datetime="2026-12-22">22 декабря 2026 года</time>, одновременно с BA Open Format License редакции 1.2. © 2026 Алексеев Денис Александрович (Den Alex), проект Ba.</p>
+<h2>1. Область применения</h2>
+<p>Формат .ba предназначен для обмена мультимедийными книгами: текстом, иллюстрациями, музыкой и звуковыми эффектами с привязкой к фрагментам текста. Версия 1.0 описывает контейнер и схему, создаваемые мастерской Ba Reader 1.2.0. Это независимая спецификация; она не разрешает копирование кода Ba Reader. Версии приложения, документа лицензии, файла manifest и схемы sync не совпадают по смыслу. Данная редакция не устанавливает правила для будущих форматов комиксов и визуальных новелл.</p>
+<h2>2. Контейнер и именование файлов</h2>
+<p>Файл с расширением <code>.ba</code> — ZIP-архив. При создании в Ba Reader используется DEFLATE (уровень 6); уровень сжатия не является условием совместимости. В новом архиве должны присутствовать следующие файлы:</p>
+<pre><code>manifest.json
+content/text.html
+sync.json
+images/cover/…      (если есть обложка)
+images/…            (если есть иллюстрации)
+audio/music/…       (если есть музыка)
+audio/sfx/…         (если есть эффекты)</code></pre>
+<p>Все ссылки на вложения должны быть относительными путями внутри архива с разделителем <code>/</code>, без абсолютных путей или выхода за пределы архива. Регистр пути должен совпадать с именем записи. Не используйте дублирующиеся пути. Текст и JSON — UTF-8. Вложения — бинарные файлы; читатель может поддерживать разные медиаформаты. Для совместимости предпочтительны MP3, OGG, WAV, JPEG, PNG и WebP. Поддержка кодека зависит от платформы.</p>
+<h2>3. Метаданные manifest.json</h2>
+<p>Пример:</p>
+<pre><code>{
+  &quot;format_version&quot;: &quot;1.0&quot;,
+  &quot;book_id&quot;: &quot;example-001&quot;,
+  &quot;title&quot;: &quot;Пример книги&quot;,
+  &quot;author&quot;: &quot;Автор примера&quot;,
+  &quot;description&quot;: &quot;Один абзац&quot;,
+  &quot;cover&quot;: &quot;images/cover/cover.png&quot;,
+  &quot;language&quot;: &quot;ru&quot;,
+  &quot;created_at&quot;: &quot;2026-12-21T00:00:00Z&quot;,
+  &quot;audio_tracks&quot;: {&quot;music&quot;: [], &quot;sfx&quot;: []},
+  &quot;image_assets&quot;: [&quot;images/scene.png&quot;]
+}</code></pre>
+<p>Обязательные для нового файла поля: <code>format_version</code> (строка версии), <code>book_id</code> (непустая строка идентификатора; допустим UUID), <code>title</code>, <code>author</code>, <code>language</code>, <code>created_at</code> (ISO 8601), <code>audio_tracks</code> (объект с массивами строк <code>music</code> и <code>sfx</code>), <code>image_assets</code> (массив строк). <code>description</code> и <code>cover</code> необязательны. При отсутствии медиа массивы должны быть пустыми. Язык обозначается языковым кодом, например <code>ru</code>. Путь <code>cover</code>, если указан, должен существовать в ZIP.</p>
+<h2>4. Текст content/text.html</h2>
+<p>HTML содержит абзацы с уникальными идентификаторами, например:</p>
+<pre><code>&lt;html&gt;&lt;body&gt;
+  &lt;h2 id=&quot;h-001&quot;&gt;Глава 1&lt;/h2&gt;
+  &lt;p id=&quot;p-001&quot;&gt;Это синтетический абзац.&lt;/p&gt;
+&lt;/body&gt;&lt;/html&gt;</code></pre>
+<p>Идентификатор абзаца используется как якорь в sync.json. В новом файле все используемые якоря должны присутствовать и быть уникальны. HTML следует воспринимать как недоверенные данные: не исполнять скрипты, не разрешать автоматические внешние запросы и не предоставлять содержимому доступ к данным приложения. Эти ограничения предназначены для безопасной реализации, а не для признания прежних архивов недействительными.</p>
+<h2>5. Синхронизация sync.json</h2>
+<pre><code>{
+  &quot;version&quot;: &quot;1.0&quot;,
+  &quot;triggers&quot;: [
+    {
+      &quot;id&quot;: &quot;trigger_001&quot;,
+      &quot;paragraph_id&quot;: &quot;p-001&quot;,
+      &quot;trigger_point&quot;: &quot;midscreen&quot;,
+      &quot;actions&quot;: [
+        {&quot;type&quot;: &quot;image&quot;, &quot;file&quot;: &quot;images/scene.png&quot;,
+         &quot;display&quot;: &quot;inline&quot;, &quot;alt&quot;: &quot;Зелёный квадрат&quot;}
+      ]
+    }
+  ]
+}</code></pre>
+<p><code>version</code> — версия схемы синхронизации, а не контейнера. <code>triggers</code> — массив, допускается пустой. Каждый триггер содержит <code>id</code>, <code>paragraph_id</code>, <code>trigger_point</code> со значением <code>midscreen</code> (срабатывание на якоре в области середины экрана при чтении) и массив <code>actions</code>. Идентификаторы триггеров должны быть уникальны. Поведение при прокрутке назад, смене позиции и повторном посещении определяется реализацией; в данной редакции оно не стандартизировано.</p>
+<h2>6. Действия</h2>
+<p>Для всех действий <code>type</code> имеет значение <code>music</code>, <code>sfx</code> или <code>image</code>; <code>file</code> — относительный путь к соответствующему вложению. Для звука <code>action</code> принимает <code>play</code>, <code>fade_in</code>, <code>stop</code>, <code>fade_out</code>; <code>volume</code> — число 0–1, <code>loop</code> — логическое значение, <code>duration_ms</code> — неотрицательное время перехода в миллисекундах. Эти поля необязательны; текущий парсер использует значения по умолчанию: <code>play</code>, 0.7, false, 2000 соответственно. Для изображения <code>display</code> принимает <code>inline</code> или <code>overlay</code> (по умолчанию <code>inline</code>), <code>alt</code> — текстовое описание, рекомендуется для доступности. Набор поддерживаемых действий может зависеть от читалки; не заявляйте полную совместимость без проверки. Неизвестные расширения следует обрабатывать безопасно и по возможности игнорировать без потери текста.</p>
+<h2>7. Совместимость с более ранними файлами</h2>
+<p>Читалка может поддерживать старые имена текста <code>text.html</code> и <code>content/text.htm</code>, файл <code>sync_clean.json</code>, массив <code>cue_points</code>, поле <code>text_anchor</code>, массивы <code>audio_actions</code> и <code>media_actions</code>, поля <code>track_type</code> и <code>track_file</code>. При чтении ранних файлов допустимы значения метаданных по умолчанию при отсутствующем манифесте. Новый генератор версии 1.0 должен использовать канонические имена разделов 2–6. Спецификация не требует воспроизведения всех особенностей ранних прототипов.</p>
+<h2>8. Проверки реализации и примеры</h2>
+<p>Реализация должна проверять целостность ZIP, относительные пути, размеры сжатого и распакованного содержимого, количество записей и ссылки на медиа. Не исполняйте пользовательский HTML или вложения как код приложения. Лимиты конкретного приложения могут отличаться; сообщайте об ошибках и неподдерживаемых форматах без раскрытия данных. В наборе <code>examples</code> приложены два синтетических файла аудита (1.0 и 0.2) с контрольными суммами. Они проверяют чтение базового текста и служат примерами, а не полным набором тестов всех действий.</p>
+<h2>9. Права</h2>
+<p>Данная редакция и обозначенные в приложении синтетические примеры распространяются с BA Open Format License. Сторонние технологии, код приложения, названия, знаки и содержимое пользовательских книг регулируются отдельно.</p>
+  </main>
+</body>
+</html>

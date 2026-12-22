@@ -1,0 +1,4 @@
+0a5b1d07a6e1b8bd904b1ae396a9545a8c57fbe5c6a44764391c76b1b58ade36  03-open-format-license-RU-1.2.md
+de47eaaa05e2d57bfdb0a892178320d8467a27a9f3f2e7259bcd5a0ba260a13c  BA-SPEC-1.0-R1.md
+6e0b459f5fb6d8a3aa428afbdeb5a34dd3308c890c591b776cdae67d9cc0854b  03-open-format-license-EN-1.2.md
+01a73e8b2ce7a37e1e2ab3fecea2fe78bfece9aadaac8600767632d4bfc6bfde  BA-SPEC-1.0-R1-EN.md

@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Ba Open Format Specification 1.0</title>
+  <style>
+    :root { color-scheme: light; font-family: system-ui, sans-serif; background: #f5ede3; color: #30251d; }
+    body { margin: 0; }
+    main { box-sizing: border-box; max-width: 46rem; margin: 2rem auto; padding: clamp(1.25rem, 5vw, 3rem); background: #fffbf6; border: 1px solid #e8dacb; border-radius: 1.3rem; line-height: 1.62; }
+    h1, h2 { color: #663d2c; line-height: 1.2; text-wrap: balance; }
+    h1 { font-size: clamp(1.75rem, 5vw, 2.5rem); margin: 0.3rem 0 0.65rem; }
+    h2 { font-size: 1.25rem; margin: 1.8rem 0 0.55rem; }
+    p { margin: 0.55rem 0 0.9rem; }
+    li + li { margin-top: 0.45rem; }
+    a { color: #365b46; overflow-wrap: anywhere; }
+    a:focus-visible { outline: 2px solid #365b46; outline-offset: 3px; }
+    .edition { color: #5a4940; }
+    @media (max-width: 48rem) { main { margin: 0.75rem; } }
+    @media print { main { margin: 0; padding: 0; border: 0; } }
+    pre { overflow: auto; padding: 1rem; background: #f5ede3; }
+  </style>
+</head>
+<body>
+  <main>
+<p><a href="index.html">BA-SPEC-1.0-R1</a> · <a href="BA-SPEC-1.0-R1.html" hreflang="ru" lang="ru">Русский</a> · <a href="03-open-format-license-EN-1.2.html">License</a></p>
+<h1>Ba Open Format Specification 1.0</h1>
+<p>Revision identifier: <strong>BA-SPEC-1.0-R1</strong></p>
+<p>This revision was prepared on 21 December 2026. It was officially published on <time datetime="2026-12-22">22 December 2026</time> together with the BA Open Format License version 1.2. © 2026 Denis Aleksandrovich Alekseev (Den Alex), Ba project.</p>
+<h2>1. Scope</h2>
+<p>The .ba format is designed for exchanging multimedia books containing text, illustrations, music and sound effects linked to text fragments. Version 1.0 describes the container and schema produced by the Ba Reader 1.2.0 Workshop. This is a standalone specification and does not authorize copying Ba Reader code. The app version, license document revision, manifest format version and sync schema version describe different things. This revision does not define rules for future comic or visual novel formats.</p>
+<h2>2. Container and file names</h2>
+<p>A file with the <code>.ba</code> extension is a ZIP archive. Ba Reader uses DEFLATE (level 6) when creating an archive. That compression level is not a compatibility requirement. A new archive must contain the following files:</p>
+<pre><code>manifest.json
+content/text.html
+sync.json
+images/cover/…      (if there is a cover)
+images/…            (if there are illustrations)
+audio/music/…       (if there is music)
+audio/sfx/…         (if there are sound effects)</code></pre>
+<p>Every attachment reference must be a relative path inside the archive, with <code>/</code> as the separator and with no absolute path or traversal outside the archive. Path case must match the entry name. Do not use duplicate paths. Text and JSON use UTF-8. Attachments are binary files and readers may support different media formats. MP3, OGG, WAV, JPEG, PNG and WebP are preferred for compatibility. Codec support depends on the platform.</p>
+<h2>3. Metadata in manifest.json</h2>
+<p>Example:</p>
+<pre><code>{
+  &quot;format_version&quot;: &quot;1.0&quot;,
+  &quot;book_id&quot;: &quot;example-001&quot;,
+  &quot;title&quot;: &quot;Пример книги&quot;,
+  &quot;author&quot;: &quot;Автор примера&quot;,
+  &quot;description&quot;: &quot;Один абзац&quot;,
+  &quot;cover&quot;: &quot;images/cover/cover.png&quot;,
+  &quot;language&quot;: &quot;ru&quot;,
+  &quot;created_at&quot;: &quot;2026-12-21T00:00:00Z&quot;,
+  &quot;audio_tracks&quot;: {&quot;music&quot;: [], &quot;sfx&quot;: []},
+  &quot;image_assets&quot;: [&quot;images/scene.png&quot;]
+}</code></pre>
+<p>Required fields for a new file are <code>format_version</code> (version string), <code>book_id</code> (non-empty identifier string, which may be a UUID), <code>title</code>, <code>author</code>, <code>language</code>, <code>created_at</code> (ISO 8601), <code>audio_tracks</code> (object with <code>music</code> and <code>sfx</code> arrays of strings), and <code>image_assets</code> (array of strings). The <code>description</code> and <code>cover</code> fields are optional. If there is no media, the arrays must be empty. Use a language code such as <code>ru</code>. If supplied, the <code>cover</code> path must exist in the ZIP archive.</p>
+<h2>4. Text in content/text.html</h2>
+<p>The HTML contains paragraphs with unique identifiers, for example:</p>
+<pre><code>&lt;html&gt;&lt;body&gt;
+  &lt;h2 id=&quot;h-001&quot;&gt;Глава 1&lt;/h2&gt;
+  &lt;p id=&quot;p-001&quot;&gt;Это синтетический абзац.&lt;/p&gt;
+&lt;/body&gt;&lt;/html&gt;</code></pre>
+<p>The paragraph identifier serves as an anchor in sync.json. All anchors used in a new file must exist and be unique. Treat HTML as untrusted data. Do not execute scripts, allow automatic external requests or give the content access to application data. These restrictions guide safe implementations and do not invalidate older archives.</p>
+<h2>5. Synchronization in sync.json</h2>
+<pre><code>{
+  &quot;version&quot;: &quot;1.0&quot;,
+  &quot;triggers&quot;: [
+    {
+      &quot;id&quot;: &quot;trigger_001&quot;,
+      &quot;paragraph_id&quot;: &quot;p-001&quot;,
+      &quot;trigger_point&quot;: &quot;midscreen&quot;,
+      &quot;actions&quot;: [
+        {&quot;type&quot;: &quot;image&quot;, &quot;file&quot;: &quot;images/scene.png&quot;,
+         &quot;display&quot;: &quot;inline&quot;, &quot;alt&quot;: &quot;Зелёный квадрат&quot;}
+      ]
+    }
+  ]
+}</code></pre>
+<p><code>version</code> is the synchronization schema version, separate from the container version. <code>triggers</code> is an array and may be empty. Each trigger contains an <code>id</code>, a <code>paragraph_id</code>, a <code>trigger_point</code> set to <code>midscreen</code> (the trigger fires at the anchor near the middle of the screen while reading), and an <code>actions</code> array. Trigger identifiers must be unique. The implementation determines what happens when the user scrolls backward, changes position or revisits an anchor. This revision does not standardize that behaviour.</p>
+<h2>6. Actions</h2>
+<p>For every action, <code>type</code> is <code>music</code>, <code>sfx</code> or <code>image</code>, and <code>file</code> is a relative path to the corresponding attachment. For audio, <code>action</code> is <code>play</code>, <code>fade_in</code>, <code>stop</code> or <code>fade_out</code>. The <code>volume</code> field is a number from 0 to 1, <code>loop</code> is a Boolean, and <code>duration_ms</code> is a non-negative transition time in milliseconds. These fields are optional. The current parser defaults to <code>play</code>, 0.7, false and 2000, respectively. For images, <code>display</code> is <code>inline</code> or <code>overlay</code> (default: <code>inline</code>), and <code>alt</code> is a text description recommended for accessibility. Readers may support different sets of actions. Do not claim full compatibility without testing. Handle unknown extensions safely and, where possible, ignore them without losing the text.</p>
+<h2>7. Compatibility with earlier files</h2>
+<p>A reader may support the older text file names <code>text.html</code> and <code>content/text.htm</code>, the file <code>sync_clean.json</code>, the <code>cue_points</code> array, the <code>text_anchor</code> field, the <code>audio_actions</code> and <code>media_actions</code> arrays, and the <code>track_type</code> and <code>track_file</code> fields. A reader may use default metadata when an earlier file lacks a manifest. A new version 1.0 generator must use the canonical names in sections 2–6. This Specification does not require implementations to reproduce every behaviour of early prototypes.</p>
+<h2>8. Implementation checks and examples</h2>
+<p>Implementations must validate ZIP integrity, relative paths, compressed and uncompressed sizes, entry counts and media references. Do not execute user HTML or attachments as application code. Application-specific limits may differ. Report errors and unsupported formats without exposing data. The <code>examples</code> directory includes two synthetic audit files (1.0 and 0.2) with checksums. They cover basic text reading and illustrate the format. They are not a full test suite for all actions.</p>
+<h2>9. Rights</h2>
+<p>This revision and the designated synthetic examples in the accompanying materials are distributed with the BA Open Format License. Third-party technologies, application code, names, marks and the contents of user books are governed separately.</p>
+  </main>
+</body>
+</html>
